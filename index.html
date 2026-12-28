@@ -397,6 +397,7 @@
         <button class="subtab" id="target-them" onclick="setTargetSide('them')">+ Looking for (<span id="count-them">0</span>)</button>
       </div>
       <select id="sort-select" class="pill-btn" onchange="renderCatalog()">
+        <option value="default">Default Order</option>
         <option value="value-desc">Value ↓</option>
         <option value="value-asc">Value ↑</option>
         <option value="demand-desc">Demand ↓</option>
@@ -675,9 +676,16 @@
       });
 
       const isPermTab = state.category === 'Perm';
+      const catRank = { Fruits: 1, Gamepasses: 2, Skins: 3 };
       list.sort((a, b) => {
         const va = (isPermTab || state.permToggleMap[a.id]) && a.permValue ? a.permValue : a.value;
         const vb = (isPermTab || state.permToggleMap[b.id]) && b.permValue ? b.permValue : b.value;
+        if (sort === 'default') {
+          const ra = catRank[a.category] || 9;
+          const rb = catRank[b.category] || 9;
+          if (ra !== rb) return ra - rb;
+          return vb - va;
+        }
         if (sort === 'value-desc') return vb - va;
         if (sort === 'value-asc') return va - vb;
         return b.demand - a.demand || vb - va;
