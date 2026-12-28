@@ -1,610 +1,723 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Blox Fruits Calculator</title>
+  <title>Blox Fruits Trade Calculator</title>
   <style>
     :root {
+      --bg: #f6f7fb;
+      --card: #ffffff;
+      --card-soft: #f1f3f9;
+      --border: #e5e7eb;
+      --text: #111827;
+      --muted: #6b7280;
+      --primary: #5b46f6;
+      --primary-light: #ede9fe;
+      --teal: #0d9488;
+      --success: #16a34a;
+      --warning: #ea580c;
+      --error: #dc2626;
+      --shadow: 0 2px 10px rgba(17, 24, 39, 0.05);
+    }
+    body.dark {
       --bg: #0f1419;
       --card: #182028;
-      --card-2: #1f2933;
+      --card-soft: #1f2933;
       --border: #2c3846;
       --text: #f1f5f9;
       --muted: #94a3b8;
-      --primary: #3b82f6;
-      --primary-fg: #ffffff;
-      --success: #22c55e;
-      --warning: #f59e0b;
-      --error: #ef4444;
+      --primary: #6c5ce7;
+      --primary-light: rgba(108, 92, 231, 0.18);
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
-      margin: 0;
-      padding: 0;
-      background: var(--bg);
-      color: var(--text);
+      margin: 0; padding: 0; background: var(--bg); color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      font-size: 14px;
-      line-height: 1.4;
+      font-size: 14px; line-height: 1.35;
     }
-    .container { max-width: 960px; margin: 0 auto; padding: 12px 14px 28px; }
-    .header {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-      gap: 10px; padding-bottom: 12px; border-bottom: 1px solid var(--border); margin-bottom: 14px;
+    .app { max-width: 720px; margin: 0 auto; padding: 12px 12px 90px; }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-bottom: 12px;
     }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .logo {
-      width: 38px; height: 38px; border-radius: 10px; background: var(--primary);
-      display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0;
+    .brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .brand-title { font-size: 17px; font-weight: 800; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-sub { font-size: 11px; color: var(--muted); margin: 0; }
+    .icon-btn {
+      width: 34px; height: 34px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--card); color: var(--text); display: inline-flex; align-items: center;
+      justify-content: center; font-size: 14px; font-weight: 700; cursor: pointer; box-shadow: var(--shadow);
     }
-    .title { font-size: 16px; font-weight: 700; margin: 0; }
-    .subtitle { font-size: 12px; color: var(--muted); margin: 0; }
-    .actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .tabs {
-      display: inline-flex; background: var(--card); border: 1px solid var(--border);
-      border-radius: 9px; padding: 2px;
+    .pill-btn {
+      padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--card); color: var(--text); font-size: 12px; font-weight: 600; cursor: pointer;
     }
-    .btn {
-      border: 1px solid var(--border); background: var(--card); color: var(--text);
-      padding: 6px 11px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer;
-    }
-    .btn:active { opacity: 0.8; }
-    .btn-primary { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
-    .btn-tab { border: none; background: transparent; color: var(--muted); padding: 6px 11px; border-radius: 7px; font-size: 12px; font-weight: 600; cursor: pointer; }
-    .btn-tab.active { background: var(--primary); color: var(--primary-fg); }
+    .pill-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    /* Trade Calculator Card */
     .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px;
-      margin-bottom: 14px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+      padding: 12px; margin-bottom: 12px; box-shadow: var(--shadow);
     }
-    .verdict-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
-    .badge {
-      display: inline-block; padding: 5px 12px; border-radius: 999px; font-size: 13px; font-weight: 700;
-      border: 1px solid var(--border); background: var(--card-2);
+    .verdict-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .verdict-pill {
+      padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 800;
+      background: var(--card-soft); color: var(--text);
     }
-    .badge.win { background: rgba(34,197,94,0.16); color: var(--success); border-color: rgba(34,197,94,0.4); }
-    .badge.fair { background: rgba(59,130,246,0.16); color: var(--primary); border-color: rgba(59,130,246,0.4); }
-    .badge.warn { background: rgba(245,158,11,0.16); color: var(--warning); border-color: rgba(245,158,11,0.4); }
-    .badge.lose { background: rgba(239,68,68,0.16); color: var(--error); border-color: rgba(239,68,68,0.4); }
-    .bar-labels { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; margin: 10px 0 5px; font-variant-numeric: tabular-nums; }
-    .bar-track { height: 9px; border-radius: 999px; background: var(--border); overflow: hidden; display: flex; }
+    .verdict-pill.win { background: rgba(22,163,74,0.14); color: var(--success); }
+    .verdict-pill.fair { background: var(--primary-light); color: var(--primary); }
+    .verdict-pill.lose { background: rgba(220,38,38,0.14); color: var(--error); }
+
+    .bar-track { height: 8px; border-radius: 999px; background: var(--card-soft); overflow: hidden; display: flex; margin: 8px 0 6px; }
     .bar-you { background: var(--primary); transition: width 0.25s; }
-    .bar-them { background: var(--success); transition: width 0.25s; }
-    .beli-box {
-      margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border);
-      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; font-size: 12px;
-    }
-    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 12px; }
-    @media (min-width: 720px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
-    .side-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-    .side-title { font-size: 15px; font-weight: 700; margin: 0; }
-    .side-sub { font-size: 11px; color: var(--muted); margin: 0; }
-    .side-total { font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; text-align: end; }
-    .slots { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .bar-them { background: var(--teal); transition: width 0.25s; }
+
+    .sides-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    @media (max-width: 520px) { .sides-grid { grid-template-columns: 1fr; } }
+    .side-box { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 11px; box-shadow: var(--shadow); }
+    .side-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .side-title { font-size: 14px; font-weight: 800; margin: 0; }
+    .side-val { font-size: 15px; font-weight: 800; color: var(--primary); font-variant-numeric: tabular-nums; }
+    .slots-4 { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
     .slot-empty {
-      height: 102px; border-radius: 11px; border: 1.5px dashed var(--border); background: transparent;
+      height: 86px; border-radius: 13px; border: 1.5px dashed var(--border); background: var(--card-soft);
       color: var(--muted); display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 4px; cursor: pointer; font-size: 12px; font-weight: 600;
+      font-size: 12px; font-weight: 600; cursor: pointer; gap: 2px;
     }
     .slot-filled {
-      height: 102px; border-radius: 11px; border: 1px solid var(--border); background: var(--card-2);
-      padding: 9px; display: flex; flex-direction: column; justify-content: space-between; position: relative;
+      height: 86px; border-radius: 13px; border: 1px solid var(--border); background: var(--card);
+      padding: 7px 8px; display: flex; flex-direction: column; justify-content: space-between; position: relative;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.04);
     }
-    .slot-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 4px; }
-    .slot-name { font-size: 12px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .slot-rm {
-      border: none; background: transparent; color: var(--muted); cursor: pointer; font-size: 13px; padding: 0 3px;
+      position: absolute; top: 4px; right: 5px; border: none; background: transparent;
+      color: var(--muted); font-size: 12px; cursor: pointer; padding: 2px;
     }
-    .tag { display: inline-block; padding: 2px 6px; border-radius: 5px; font-size: 10px; font-weight: 700; }
-    .tag-mythical { background: rgba(239,68,68,0.16); color: #ef4444; }
-    .tag-legendary { background: rgba(217,70,239,0.16); color: #d946ef; }
-    .tag-rare { background: rgba(59,130,246,0.16); color: #3b82f6; }
-    .tag-uncommon { background: rgba(34,197,94,0.16); color: #22c55e; }
-    .tag-common { background: rgba(148,163,184,0.16); color: #94a3b8; }
-    .tag-gamepass { background: rgba(245,158,11,0.16); color: #f59e0b; }
-    .tag-perm { background: rgba(59,130,246,0.2); color: #60a5fa; }
-    .side-footer {
-      display: flex; justify-content: space-between; margin-top: 10px; padding-top: 8px;
-      border-top: 1px solid var(--border); font-size: 11px; color: var(--muted);
+    html[dir="rtl"] .slot-rm { right: auto; left: 5px; }
+
+    /* Search & Category Icons (matching screenshots) */
+    .search-wrap {
+      display: flex; align-items: center; background: var(--card); border: 1px solid var(--border);
+      border-radius: 999px; padding: 4px 5px 4px 14px; margin-bottom: 12px; box-shadow: var(--shadow);
     }
-    .input {
-      width: 100%; padding: 9px 11px; border-radius: 9px; border: 1px solid var(--border);
-      background: var(--bg); color: var(--text); font-size: 13px; outline: none;
+    html[dir="rtl"] .search-wrap { padding: 4px 14px 4px 5px; }
+    .search-input {
+      flex: 1; border: none; background: transparent; color: var(--text); font-size: 14px; outline: none;
     }
-    .filter-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .list-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: none; align-items: center;
-      justify-content: center; padding: 12px; z-index: 100;
+    .search-btn {
+      width: 34px; height: 34px; border-radius: 999px; border: none; background: var(--primary);
+      color: #fff; font-size: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center;
     }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
-      width: 100%; max-width: 560px; max-height: 85vh; display: flex; flex-direction: column; overflow: hidden;
+
+    .cat-icons {
+      display: flex; align-items: center; justify-content: space-around; gap: 6px;
+      padding-bottom: 8px; border-bottom: 1px solid var(--border); margin-bottom: 10px; overflow-x: auto;
     }
-    .modal-head {
-      padding: 12px 14px; border-bottom: 1px solid var(--border); display: flex;
-      justify-content: space-between; align-items: center;
+    .cat-circle-btn {
+      display: flex; flex-direction: column; align-items: center; gap: 4px; background: transparent;
+      border: none; color: var(--muted); font-size: 11px; font-weight: 600; cursor: pointer;
+      padding: 4px 8px; border-bottom: 2px solid transparent; white-space: nowrap;
     }
-    .modal-body { padding: 10px 12px; overflow-y: auto; display: grid; grid-template-columns: 1fr; gap: 7px; }
-    @media (min-width: 500px) { .modal-body { grid-template-columns: 1fr 1fr; } }
-    .picker-item {
-      border: 1px solid var(--border); background: var(--card-2); color: var(--text); border-radius: 10px;
-      padding: 9px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; text-align: start;
+    .cat-circle-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+    .cat-circle {
+      width: 42px; height: 42px; border-radius: 999px; background: var(--card-soft);
+      border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 19px;
     }
-    .cat-strip { display: flex; gap: 5px; overflow-x: auto; padding: 6px 0 2px; }
+    .cat-circle-btn.active .cat-circle { background: var(--primary-light); border-color: var(--primary); }
+
+    /* Sub-tabs (All items | Have | Want) */
+    .subtabs {
+      display: flex; align-items: center; gap: 16px; border-bottom: 1px solid var(--border);
+      margin-bottom: 10px; font-size: 13px; font-weight: 700;
+    }
+    .subtab {
+      padding: 6px 2px; border: none; background: transparent; color: var(--muted);
+      border-bottom: 2px solid transparent; cursor: pointer;
+    }
+    .subtab.active { color: var(--text); border-bottom-color: var(--primary); }
+
+    .filter-strip {
+      display: flex; align-items: center; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 6px;
+    }
+    .rarity-chip {
+      padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border); background: var(--card);
+      color: var(--text); font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;
+    }
+    .rarity-chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    /* 3-Column Item Grid (exact match to screenshots) */
+    .items-grid-3 {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+    }
+    @media (max-width: 350px) { .items-grid-3 { grid-template-columns: repeat(2, 1fr); } }
+    .item-card {
+      background: var(--card); border: 1.5px solid var(--border); border-radius: 14px;
+      padding: 7px; display: flex; flex-direction: column; justify-content: space-between;
+      position: relative; box-shadow: var(--shadow); cursor: pointer; transition: transform 0.12s, border-color 0.12s;
+    }
+    .item-card.selected { border-color: var(--primary); background: var(--primary-light); }
+    .item-art-box {
+      background: var(--card-soft); border-radius: 10px; height: 74px;
+      display: flex; align-items: center; justify-content: center; position: relative; margin-bottom: 6px;
+    }
+    .item-emoji { font-size: 34px; }
+    .rarity-pill {
+      position: absolute; top: 4px; right: 4px; padding: 2px 6px; border-radius: 999px;
+      font-size: 9px; font-weight: 800; color: #fff; text-transform: uppercase; letter-spacing: 0.2px;
+      max-width: 78%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .pill-mythical { background: #ef4444; }
+    .pill-legendary { background: #d97706; }
+    .pill-rare { background: #2563eb; }
+    .pill-uncommon { background: #059669; }
+    .pill-common { background: #64748b; }
+    .pill-gamepass { background: #334155; }
+    .pill-limited { background: #ea580c; }
+
+    .item-name {
+      font-size: 12px; font-weight: 700; margin-bottom: 6px; color: var(--text);
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 32px;
+    }
+    .item-bottom { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+    .val-badge {
+      display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+    .gem-hex {
+      width: 14px; height: 14px; border-radius: 4px; background: var(--primary); color: #fff;
+      font-size: 8px; display: inline-flex; align-items: center; justify-content: center; font-weight: 900;
+    }
+    .perm-p-btn {
+      width: 22px; height: 22px; border-radius: 999px; border: none; background: var(--teal);
+      color: #fff; font-size: 11px; font-weight: 900; cursor: pointer; display: inline-flex;
+      align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .perm-p-btn.active { background: var(--primary); box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--primary); }
+
+    /* Bottom Floating Action Bar */
+    .bottom-bar {
+      position: fixed; bottom: 0; left: 0; right: 0; background: var(--card);
+      border-top: 1px solid var(--border); padding: 10px 14px; z-index: 50;
+      box-shadow: 0 -4px 16px rgba(0,0,0,0.08);
+    }
+    .bottom-inner { max-width: 720px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .done-btn {
+      flex: 1; max-width: 220px; padding: 10px 16px; border-radius: 12px; border: none;
+      background: var(--primary); color: #fff; font-size: 14px; font-weight: 800; cursor: pointer;
+    }
+
+    /* Modals */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: none;
+      align-items: center; justify-content: center; padding: 14px; z-index: 100;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-box {
+      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+      width: 100%; max-width: 420px; padding: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
     .hidden { display: none !important; }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header class="header">
+  <div class="app">
+    <!-- Top Header -->
+    <header class="topbar">
       <div class="brand">
-        <div class="logo">🍈</div>
+        <div class="icon-btn" style="background:var(--primary);color:#fff;border:none;">🍈</div>
         <div>
-          <h1 id="app-title" class="title">حاسبة مقايضات Blox Fruits</h1>
-          <p id="app-subtitle" class="subtitle">تحديث تلقائي • جاهز للعمل</p>
+          <h1 id="app-title" class="brand-title">Blox Fruits Calculator</h1>
+          <p id="app-sub" class="brand-sub">Fruits • Perm • Gamepasses • Skins</p>
         </div>
       </div>
-      <div class="actions">
-        <div class="tabs">
-          <button id="tab-calc" class="btn-tab active" onclick="switchView('calculator')">الحاسبة</button>
-          <button id="tab-list" class="btn-tab" onclick="switchView('valuelist')">الأسعار</button>
-        </div>
-        <button class="btn" onclick="openSettings()" title="OTA Settings">⚙️</button>
-        <button id="lang-btn" class="btn" onclick="toggleLang()">EN</button>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <button class="icon-btn" onclick="toggleTheme()" id="theme-btn" title="Theme">🌙</button>
+        <button class="icon-btn" onclick="openSettings()" title="OTA Settings">⚙️</button>
+        <button class="pill-btn" onclick="toggleLang()" id="lang-btn">عربي</button>
       </div>
     </header>
 
-    <main id="view-calculator">
-      <section class="card">
-        <div class="verdict-row">
-          <div>
-            <span id="verdict-badge" class="badge">⚖️ متعادل</span>
-            <div id="verdict-detail" style="font-size:13px;font-weight:600;margin-top:6px;">أضف فواكه أو جيم باس للمقارنة</div>
-            <div id="verdict-diff" style="font-size:12px;color:var(--muted);">الفرق: 0</div>
-          </div>
-          <div style="display:flex;gap:6px;">
-            <button id="swap-btn" class="btn" onclick="swapSides()">⇄ تبديل</button>
-            <button id="reset-btn" class="btn" style="color:var(--error);" onclick="resetTrade()">✕ مسح</button>
-          </div>
+    <!-- Trade Verdict & 40% Rule -->
+    <section class="card">
+      <div class="verdict-head">
+        <div>
+          <span id="verdict-pill" class="verdict-pill">⚖️ Fair Trade</span>
+          <div id="verdict-diff" style="font-size:12px;color:var(--muted);margin-top:4px;font-weight:600;">Add items below to compare</div>
         </div>
-        <div class="bar-labels">
-          <span id="bar-you-label">عرضك: 0</span>
-          <span id="bar-them-label">عرضهم: 0</span>
+        <div style="display:flex;gap:6px;">
+          <button class="pill-btn" onclick="swapSides()" id="swap-btn">⇄ Swap</button>
+          <button class="pill-btn" style="color:var(--error);" onclick="resetTrade()" id="reset-btn">✕ Clear</button>
         </div>
-        <div class="bar-track">
-          <div id="bar-you" class="bar-you" style="width:50%"></div>
-          <div id="bar-them" class="bar-them" style="width:50%"></div>
-        </div>
-        <div class="beli-box">
-          <span id="beli-status-text">✅ شرط اللعبة (≤ 40%): جاهز</span>
-          <span id="beli-diff-text" style="color:var(--muted);">فرق الـ Beli: 0%</span>
-        </div>
-      </section>
+      </div>
+      <div class="bar-track">
+        <div id="bar-you" class="bar-you" style="width:50%"></div>
+        <div id="bar-them" class="bar-them" style="width:50%"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:var(--muted);">
+        <span id="beli-status">✅ 40% Beli Rule: Ready</span>
+        <span id="beli-pct">0% / 40%</span>
+      </div>
+    </section>
 
-      <section class="grid-2">
-        <div class="card" style="margin-bottom:0;">
-          <div class="side-header">
-            <div>
-              <h2 id="you-title" class="side-title">عرضك (You)</h2>
-              <p id="you-sub" class="side-sub">حتى 4 عناصر</p>
-            </div>
-            <div>
-              <div id="you-total-value" class="side-total" style="color:var(--primary);">0</div>
-              <div id="you-total-beli" class="side-sub" style="text-align:end;">$0 Beli</div>
-            </div>
-          </div>
-          <div id="you-slots" class="slots"></div>
-          <div class="side-footer">
-            <span id="you-demand-avg">متوسط الطلب: -</span>
-            <span id="you-robux-total">0 Robux</span>
-          </div>
+    <!-- Your Offer (Have) vs Their Offer (Want) -->
+    <section class="sides-grid">
+      <div class="side-box">
+        <div class="side-head">
+          <h2 id="you-title" class="side-title">Your items (Have)</h2>
+          <span id="you-val" class="side-val">0</span>
         </div>
-
-        <div class="card" style="margin-bottom:0;">
-          <div class="side-header">
-            <div>
-              <h2 id="them-title" class="side-title">عرضهم (Them)</h2>
-              <p id="them-sub" class="side-sub">حتى 4 عناصر</p>
-            </div>
-            <div>
-              <div id="them-total-value" class="side-total" style="color:var(--success);">0</div>
-              <div id="them-total-beli" class="side-sub" style="text-align:end;">$0 Beli</div>
-            </div>
-          </div>
-          <div id="them-slots" class="slots"></div>
-          <div class="side-footer">
-            <span id="them-demand-avg">متوسط الطلب: -</span>
-            <span id="them-robux-total">0 Robux</span>
-          </div>
+        <div id="you-slots" class="slots-4"></div>
+      </div>
+      <div class="side-box">
+        <div class="side-head">
+          <h2 id="them-title" class="side-title">Their items (Want)</h2>
+          <span id="them-val" class="side-val" style="color:var(--teal);">0</span>
         </div>
-      </section>
-    </main>
+        <div id="them-slots" class="slots-4"></div>
+      </div>
+    </section>
 
-    <main id="view-valuelist" class="hidden">
-      <section class="card filter-row">
-        <input id="list-search" class="input" style="flex:1;min-width:160px;" oninput="renderValueList()" placeholder="ابحث عن فاكهة أو جيم باس..." />
-        <select id="list-rarity" class="btn" onchange="renderValueList()">
-          <option value="all">All</option>
-          <option value="Mythical">Mythical</option>
-          <option value="Legendary">Legendary</option>
-          <option value="Rare">Rare</option>
-          <option value="Uncommon">Uncommon</option>
-          <option value="Common">Common</option>
-          <option value="Gamepass">Gamepass</option>
+    <!-- Search Bar -->
+    <div class="search-wrap">
+      <input id="search-input" class="search-input" oninput="renderCatalog()" placeholder="Search items (Dragon, Kitsune, 2x Mastery...)" />
+      <button class="search-btn" onclick="renderCatalog()">🔍</button>
+    </div>
+
+    <!-- Category Icons Strip (All | Fruits | Perm | Gamepasses | Skins) -->
+    <div class="cat-icons">
+      <button class="cat-circle-btn active" id="cat-All" onclick="setCategory('All')">
+        <div class="cat-circle">⊞</div>
+        <span>All</span>
+      </button>
+      <button class="cat-circle-btn" id="cat-Fruits" onclick="setCategory('Fruits')">
+        <div class="cat-circle">🍈</div>
+        <span>Fruits</span>
+      </button>
+      <button class="cat-circle-btn" id="cat-Perm" onclick="setCategory('Perm')">
+        <div class="cat-circle" style="color:var(--teal);font-weight:900;">P</div>
+        <span>Perm</span>
+      </button>
+      <button class="cat-circle-btn" id="cat-Gamepasses" onclick="setCategory('Gamepasses')">
+        <div class="cat-circle">🎟️</div>
+        <span>Gamepasses</span>
+      </button>
+      <button class="cat-circle-btn" id="cat-Skins" onclick="setCategory('Skins')">
+        <div class="cat-circle">🎨</div>
+        <span>Skins</span>
+      </button>
+    </div>
+
+    <!-- Sub-tabs: Target Side (Adding to Have / Want) + Add Several -->
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+      <div class="subtabs" style="margin-bottom:0;border-bottom:none;">
+        <button class="subtab active" id="target-you" onclick="setTargetSide('you')">+ Have (<span id="count-you">0</span>)</button>
+        <button class="subtab" id="target-them" onclick="setTargetSide('them')">+ Want (<span id="count-them">0</span>)</button>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <select id="sort-select" class="pill-btn" onchange="renderCatalog()">
+          <option value="value-desc">Value ↓</option>
+          <option value="value-asc">Value ↑</option>
+          <option value="demand-desc">Demand ↓</option>
         </select>
-        <label style="display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;">
-          <input id="list-perm-toggle" type="checkbox" onchange="renderValueList()" />
-          <span id="list-perm-label">Perm</span>
-        </label>
-      </section>
-      <div id="value-list-grid" class="list-grid"></div>
-    </main>
+      </div>
+    </div>
+
+    <!-- Rarity Filter Pills -->
+    <div class="filter-strip">
+      <button class="rarity-chip active" id="rar-All" onclick="setRarity('All')">All</button>
+      <button class="rarity-chip" id="rar-Mythical" onclick="setRarity('Mythical')">🐉 Mythical</button>
+      <button class="rarity-chip" id="rar-Legendary" onclick="setRarity('Legendary')">⚡ Legendary</button>
+      <button class="rarity-chip" id="rar-Rare" onclick="setRarity('Rare')">🌋 Rare</button>
+      <button class="rarity-chip" id="rar-Uncommon" onclick="setRarity('Uncommon')">💎 Uncommon</button>
+      <button class="rarity-chip" id="rar-Common" onclick="setRarity('Common')">🚀 Common</button>
+    </div>
+
+    <!-- 3-Column Item Grid -->
+    <div id="catalog-grid" class="items-grid-3"></div>
   </div>
 
-  <!-- Item Picker Modal -->
-  <div id="picker-modal" class="modal-backdrop">
-    <div class="modal">
-      <div class="modal-head">
-        <strong id="modal-title">اختر عنصراً</strong>
-        <button class="btn" onclick="closePicker()">✕</button>
+  <!-- Bottom Summary Bar -->
+  <div class="bottom-bar">
+    <div class="bottom-inner">
+      <div style="font-size:12px;">
+        <div id="bottom-adding-to" style="font-weight:800;">Adding to: Your items (Have)</div>
+        <div id="bottom-totals" style="color:var(--muted);font-variant-numeric:tabular-nums;">Have: 0 • Want: 0</div>
       </div>
-      <div style="padding:10px 12px;border-bottom:1px solid var(--border);">
-        <div style="display:flex;gap:8px;align-items:center;">
-          <input id="picker-search" class="input" oninput="renderPickerItems()" placeholder="ابحث..." />
-          <label style="display:flex;align-items:center;gap:5px;font-size:12px;white-space:nowrap;cursor:pointer;">
-            <input id="picker-perm" type="checkbox" onchange="renderPickerItems()" />
-            <span>Perm</span>
-          </label>
-        </div>
-        <div id="picker-tabs" class="cat-strip"></div>
-      </div>
-      <div id="picker-grid" class="modal-body"></div>
+      <button class="done-btn" onclick="window.scrollTo({top:0,behavior:'smooth'})" id="done-btn">View Trade ↑</button>
     </div>
   </div>
 
-  <!-- OTA Update Settings Modal -->
-  <div id="settings-modal" class="modal-backdrop">
-    <div class="modal" style="max-width:440px;">
-      <div class="modal-head">
-        <strong id="settings-title">⚙️ إعدادات التحديث التلقائي (OTA)</strong>
-        <button class="btn" onclick="closeSettings()">✕</button>
+  <!-- OTA Settings Modal -->
+  <div id="settings-modal" class="modal-bg">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <strong>⚙️ Live Update Settings (OTA)</strong>
+        <button class="icon-btn" onclick="closeSettings()">✕</button>
       </div>
-      <div style="padding:14px;display:flex;flex-direction:column;gap:10px;">
-        <p id="settings-desc" style="font-size:12px;color:var(--muted);margin:0;">
-          ضع رابط موقعك (مثل GitHub Pages أو Netlify). عند تعديل الملفات على الرابط، سيتحدث التطبيق تلقائياً بدون تنزيل APK جديد!
-        </p>
-        <input id="ota-url-input" class="input" dir="ltr" placeholder="https://username.github.io/blox-fruits-calculator/" />
-        <div style="display:flex;gap:8px;justify-content:flex-end;">
-          <button class="btn" onclick="refreshNow()">🔄 تحديث الآن</button>
-          <button class="btn btn-primary" onclick="saveOtaUrl()">💾 حفظ الرابط</button>
-        </div>
+      <p style="font-size:12px;color:var(--muted);margin:0 0 10px;">
+        Connected to GitHub Pages. Tap Refresh to pull the latest prices & UI updates anytime.
+      </p>
+      <input id="ota-url-input" style="width:100%;padding:9px 11px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);margin-bottom:10px;" dir="ltr" />
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button class="pill-btn" onclick="refreshNow()">🔄 Refresh Now</button>
+        <button class="pill-btn active" onclick="saveOtaUrl()">💾 Save</button>
       </div>
     </div>
   </div>
 
   <script>
     const DEFAULT_ITEMS = [
-      { id: 'dragon-west', name: 'Dragon (West)', ar: 'دراجون (غربي)', emoji: '🐉', rarity: 'Mythical', value: 3210000000, permValue: 5000000000, beli: 15000000, robux: 5000, demand: 10 },
-      { id: 'dragon-east', name: 'Dragon (East)', ar: 'دراجون (شرقي)', emoji: '🐲', rarity: 'Mythical', value: 2640000000, permValue: 5000000000, beli: 15000000, robux: 5000, demand: 10 },
-      { id: 'kitsune', name: 'Kitsune', ar: 'كيتسوني', emoji: '🦊', rarity: 'Mythical', value: 510000000, permValue: 2800000000, beli: 8000000, robux: 4000, demand: 10 },
-      { id: 'magnet', name: 'Magnet', ar: 'ماجنت', emoji: '🧲', rarity: 'Mythical', value: 340000000, permValue: 2100000000, beli: 6500000, robux: 3500, demand: 8 },
-      { id: 'venom', name: 'Venom', ar: 'فينوم', emoji: '☠️', rarity: 'Mythical', value: 120000000, permValue: 1100000000, beli: 3000000, robux: 2450, demand: 6 },
-      { id: 'control', name: 'Control', ar: 'كونترول', emoji: '💠', rarity: 'Mythical', value: 90000000, permValue: 1150000000, beli: 3200000, robux: 2500, demand: 7 },
-      { id: 'tiger', name: 'Tiger (Leopard)', ar: 'تايجر (ليوبارد)', emoji: '🐆', rarity: 'Mythical', value: 80000000, permValue: 1600000000, beli: 5000000, robux: 3000, demand: 7 },
-      { id: 'yeti', name: 'Yeti', ar: 'يتي', emoji: '❄️', rarity: 'Mythical', value: 70000000, permValue: 1500000000, beli: 5000000, robux: 3000, demand: 6 },
-      { id: 'gas', name: 'Gas', ar: 'جاز', emoji: '💨', rarity: 'Mythical', value: 60000000, permValue: 1200000000, beli: 3200000, robux: 2500, demand: 10 },
-      { id: 'dough', name: 'Dough', ar: 'دو (العجين)', emoji: '🍩', rarity: 'Mythical', value: 30000000, permValue: 1050000000, beli: 2800000, robux: 2400, demand: 10 },
-      { id: 'trex', name: 'T-Rex', ar: 'تي ريكس', emoji: '🦖', rarity: 'Mythical', value: 20000000, permValue: 950000000, beli: 2700000, robux: 2350, demand: 8 },
-      { id: 'gravity', name: 'Gravity', ar: 'جرافيتي', emoji: '🪐', rarity: 'Mythical', value: 10000000, permValue: 800000000, beli: 2500000, robux: 2300, demand: 5 },
-      { id: 'mammoth', name: 'Mammoth', ar: 'ماموث', emoji: '🦣', rarity: 'Mythical', value: 10000000, permValue: 900000000, beli: 2700000, robux: 2350, demand: 5 },
-      { id: 'spirit', name: 'Spirit', ar: 'سبيريت', emoji: '👻', rarity: 'Mythical', value: 10000000, permValue: 950000000, beli: 3400000, robux: 2550, demand: 7 },
-      { id: 'shadow', name: 'Shadow', ar: 'شادو', emoji: '🦇', rarity: 'Mythical', value: 6500000, permValue: 750000000, beli: 2900000, robux: 2425, demand: 5 },
-      { id: 'lightning', name: 'Lightning (Rumble)', ar: 'البرق (رامبل)', emoji: '⚡', rarity: 'Legendary', value: 20000000, permValue: 780000000, beli: 2100000, robux: 2100, demand: 6 },
-      { id: 'pain', name: 'Pain', ar: 'بين', emoji: '🐾', rarity: 'Legendary', value: 10000000, permValue: 650000000, beli: 2300000, robux: 2200, demand: 5 },
-      { id: 'portal', name: 'Portal', ar: 'بورتال', emoji: '🌀', rarity: 'Legendary', value: 10000000, permValue: 900000000, beli: 1900000, robux: 2000, demand: 10 },
-      { id: 'buddha', name: 'Buddha', ar: 'بوذا', emoji: '🧘', rarity: 'Legendary', value: 10000000, permValue: 850000000, beli: 1200000, robux: 1650, demand: 10 },
-      { id: 'blizzard', name: 'Blizzard', ar: 'بليزارد', emoji: '🌨️', rarity: 'Legendary', value: 5000000, permValue: 620000000, beli: 2400000, robux: 2250, demand: 5 },
-      { id: 'phoenix', name: 'Phoenix', ar: 'فينيكس', emoji: '🔥', rarity: 'Legendary', value: 2750000, permValue: 520000000, beli: 1800000, robux: 2000, demand: 3 },
-      { id: 'sound', name: 'Sound', ar: 'ساوند', emoji: '🎵', rarity: 'Legendary', value: 2500000, permValue: 500000000, beli: 1700000, robux: 1900, demand: 4 },
-      { id: 'creation', name: 'Creation (Barrier)', ar: 'كرييشن', emoji: '🧱', rarity: 'Legendary', value: 2000000, permValue: 400000000, beli: 800000, robux: 1250, demand: 2 },
-      { id: 'spider', name: 'Spider', ar: 'سبايدر', emoji: '🕸️', rarity: 'Legendary', value: 1500000, permValue: 420000000, beli: 1500000, robux: 1800, demand: 2 },
-      { id: 'love', name: 'Love', ar: 'لاف', emoji: '💘', rarity: 'Legendary', value: 1300000, permValue: 380000000, beli: 1300000, robux: 1700, demand: 3 },
-      { id: 'quake', name: 'Quake', ar: 'كويك', emoji: '🌊', rarity: 'Legendary', value: 1000000, permValue: 350000000, beli: 1000000, robux: 1500, demand: 2 },
-      { id: 'magma', name: 'Magma', ar: 'ماجما', emoji: '🌋', rarity: 'Rare', value: 1150000, permValue: 480000000, beli: 960000, robux: 1300, demand: 6 },
-      { id: 'ghost', name: 'Ghost', ar: 'شبح (جوست)', emoji: '👾', rarity: 'Rare', value: 800000, permValue: 300000000, beli: 940000, robux: 1275, demand: 3 },
-      { id: 'light', name: 'Light', ar: 'لايت (الضوء)', emoji: '✨', rarity: 'Rare', value: 800000, permValue: 420000000, beli: 650000, robux: 1100, demand: 6 },
-      { id: 'rubber', name: 'Rubber', ar: 'رابر (المطاط)', emoji: '🥊', rarity: 'Rare', value: 700000, permValue: 280000000, beli: 750000, robux: 1200, demand: 2 },
-      { id: 'diamond', name: 'Diamond', ar: 'دايموند', emoji: '💎', rarity: 'Uncommon', value: 600000, permValue: 220000000, beli: 600000, robux: 1000, demand: 2 },
-      { id: 'eagle', name: 'Eagle (Falcon)', ar: 'إيجل', emoji: '🦅', rarity: 'Uncommon', value: 550000, permValue: 180000000, beli: 300000, robux: 650, demand: 2 },
-      { id: 'ice', name: 'Ice', ar: 'آيس (الجليد)', emoji: '🧊', rarity: 'Uncommon', value: 550000, permValue: 320000000, beli: 350000, robux: 750, demand: 5 },
-      { id: 'sand', name: 'Sand', ar: 'ساند (الرمل)', emoji: '🏜️', rarity: 'Uncommon', value: 420000, permValue: 200000000, beli: 420000, robux: 850, demand: 2 },
-      { id: 'dark', name: 'Dark', ar: 'دارك (الظلام)', emoji: '🌑', rarity: 'Uncommon', value: 400000, permValue: 250000000, beli: 500000, robux: 950, demand: 3 },
-      { id: 'flame', name: 'Flame', ar: 'فليم (النار)', emoji: '🔥', rarity: 'Uncommon', value: 250000, permValue: 160000000, beli: 250000, robux: 550, demand: 3 },
-      { id: 'spike', name: 'Spike', ar: 'سبايك', emoji: '🌵', rarity: 'Common', value: 180000, permValue: 100000000, beli: 180000, robux: 380, demand: 1 },
-      { id: 'smoke', name: 'Smoke', ar: 'سموك', emoji: '☁️', rarity: 'Common', value: 100000, permValue: 80000000, beli: 100000, robux: 250, demand: 1 },
-      { id: 'bomb', name: 'Bomb', ar: 'بومب', emoji: '💣', rarity: 'Common', value: 80000, permValue: 65000000, beli: 80000, robux: 220, demand: 1 },
-      { id: 'spring', name: 'Spring', ar: 'سبرينج', emoji: '🌀', rarity: 'Common', value: 60000, permValue: 55000000, beli: 60000, robux: 180, demand: 1 },
-      { id: 'blade', name: 'Blade (Chop)', ar: 'بليد (تشوب)', emoji: '⚔️', rarity: 'Common', value: 30000, permValue: 45000000, beli: 30000, robux: 100, demand: 1 },
-      { id: 'spin', name: 'Spin', ar: 'سبين', emoji: '🌪️', rarity: 'Common', value: 7500, permValue: 35000000, beli: 7500, robux: 75, demand: 1 },
-      { id: 'rocket', name: 'Rocket', ar: 'روكيت', emoji: '🚀', rarity: 'Common', value: 5000, permValue: 25000000, beli: 5000, robux: 50, demand: 1 },
-      { id: 'gp-notifier', name: 'Fruit Notifier', ar: 'كاشف الفواكه', emoji: '📡', rarity: 'Gamepass', value: 2880000000, beli: 0, robux: 2700, demand: 9, isGamepass: true },
-      { id: 'gp-mythical-scrolls', name: 'Mythical Scrolls', ar: 'لفائف ميثيكال', emoji: '📜', rarity: 'Gamepass', value: 1200000000, beli: 0, robux: 1500, demand: 4, isGamepass: true },
-      { id: 'gp-dark-blade', name: 'Dark Blade', ar: 'دارك بليد (السيف)', emoji: '🗡️', rarity: 'Gamepass', value: 825000000, beli: 0, robux: 1200, demand: 9, isGamepass: true },
-      { id: 'gp-legendary-scrolls', name: 'Legendary Scrolls', ar: 'لفائف ليجندري', emoji: '📃', rarity: 'Gamepass', value: 480000000, beli: 0, robux: 800, demand: 3, isGamepass: true },
-      { id: 'gp-2x-mastery', name: '2x Mastery', ar: 'ضعف الماستري', emoji: '⭐', rarity: 'Gamepass', value: 300000000, beli: 0, robux: 450, demand: 10, isGamepass: true },
-      { id: 'gp-2x-money', name: '2x Money', ar: 'ضعف الفلوس', emoji: '💰', rarity: 'Gamepass', value: 300000000, beli: 0, robux: 450, demand: 10, isGamepass: true },
-      { id: 'gp-storage', name: '+1 Fruit Storage', ar: '+1 سعة تخزين', emoji: '🎒', rarity: 'Gamepass', value: 270000000, beli: 0, robux: 400, demand: 10, isGamepass: true },
-      { id: 'gp-2x-boss', name: '2x Boss Drops', ar: 'ضعف دروب البوس', emoji: '👑', rarity: 'Gamepass', value: 180000000, beli: 0, robux: 350, demand: 8, isGamepass: true },
-      { id: 'gp-fast-boats', name: 'Fast Boats', ar: 'قوارب سريعة', emoji: '⛵', rarity: 'Gamepass', value: 180000000, beli: 0, robux: 350, demand: 9, isGamepass: true }
+      { id: 'dragon-west', name: 'Dragon (West)', ar: 'دراجون (غربي)', emoji: '🐉', category: 'Fruits', rarity: 'Mythical', value: 3210000000, permValue: 5000000000, beli: 15000000, demand: 10 },
+      { id: 'dragon-east', name: 'Dragon (East)', ar: 'دراجون (شرقي)', emoji: '🐲', category: 'Fruits', rarity: 'Mythical', value: 2640000000, permValue: 5000000000, beli: 15000000, demand: 10 },
+      { id: 'kitsune', name: 'Kitsune', ar: 'كيتسوني', emoji: '🦊', category: 'Fruits', rarity: 'Mythical', value: 510000000, permValue: 2800000000, beli: 8000000, demand: 10 },
+      { id: 'magnet', name: 'Magnet', ar: 'ماجنت', emoji: '🧲', category: 'Fruits', rarity: 'Mythical', value: 340000000, permValue: 2100000000, beli: 6500000, demand: 8 },
+      { id: 'venom', name: 'Venom', ar: 'فينوم', emoji: '☠️', category: 'Fruits', rarity: 'Mythical', value: 120000000, permValue: 1100000000, beli: 3000000, demand: 6 },
+      { id: 'control', name: 'Control', ar: 'كونترول', emoji: '💠', category: 'Fruits', rarity: 'Mythical', value: 90000000, permValue: 1150000000, beli: 3200000, demand: 7 },
+      { id: 'tiger', name: 'Tiger', ar: 'تايجر', emoji: '🐆', category: 'Fruits', rarity: 'Mythical', value: 80000000, permValue: 1600000000, beli: 5000000, demand: 7 },
+      { id: 'yeti', name: 'Yeti', ar: 'يتي', emoji: '❄️', category: 'Fruits', rarity: 'Mythical', value: 70000000, permValue: 1500000000, beli: 5000000, demand: 6 },
+      { id: 'gas', name: 'Gas', ar: 'جاز', emoji: '💨', category: 'Fruits', rarity: 'Mythical', value: 60000000, permValue: 1200000000, beli: 3200000, demand: 10 },
+      { id: 'dough', name: 'Dough', ar: 'دو', emoji: '🍩', category: 'Fruits', rarity: 'Mythical', value: 30000000, permValue: 1050000000, beli: 2800000, demand: 10 },
+      { id: 'trex', name: 'T-Rex', ar: 'تي ريكس', emoji: '🦖', category: 'Fruits', rarity: 'Mythical', value: 20000000, permValue: 950000000, beli: 2700000, demand: 8 },
+      { id: 'gravity', name: 'Gravity', ar: 'جرافيتي', emoji: '🪐', category: 'Fruits', rarity: 'Mythical', value: 10000000, permValue: 800000000, beli: 2500000, demand: 5 },
+      { id: 'mammoth', name: 'Mammoth', ar: 'ماموث', emoji: '🦣', category: 'Fruits', rarity: 'Mythical', value: 10000000, permValue: 900000000, beli: 2700000, demand: 5 },
+      { id: 'spirit', name: 'Spirit', ar: 'سبيريت', emoji: '👻', category: 'Fruits', rarity: 'Mythical', value: 10000000, permValue: 950000000, beli: 3400000, demand: 7 },
+      { id: 'shadow', name: 'Shadow', ar: 'شادو', emoji: '🦇', category: 'Fruits', rarity: 'Mythical', value: 6500000, permValue: 750000000, beli: 2900000, demand: 5 },
+      { id: 'lightning', name: 'Lightning', ar: 'البرق', emoji: '⚡', category: 'Fruits', rarity: 'Legendary', value: 20000000, permValue: 780000000, beli: 2100000, demand: 6 },
+      { id: 'pain', name: 'Pain', ar: 'بين', emoji: '🐾', category: 'Fruits', rarity: 'Legendary', value: 10000000, permValue: 650000000, beli: 2300000, demand: 5 },
+      { id: 'portal', name: 'Portal', ar: 'بورتال', emoji: '🌀', category: 'Fruits', rarity: 'Legendary', value: 10000000, permValue: 900000000, beli: 1900000, demand: 10 },
+      { id: 'buddha', name: 'Buddha', ar: 'بوذا', emoji: '🧘', category: 'Fruits', rarity: 'Legendary', value: 10000000, permValue: 850000000, beli: 1200000, demand: 10 },
+      { id: 'blizzard', name: 'Blizzard', ar: 'بليزارد', emoji: '🌨️', category: 'Fruits', rarity: 'Legendary', value: 5000000, permValue: 620000000, beli: 2400000, demand: 5 },
+      { id: 'phoenix', name: 'Phoenix', ar: 'فينيكس', emoji: '🔥', category: 'Fruits', rarity: 'Legendary', value: 2750000, permValue: 520000000, beli: 1800000, demand: 3 },
+      { id: 'sound', name: 'Sound', ar: 'ساوند', emoji: '🎵', category: 'Fruits', rarity: 'Legendary', value: 2500000, permValue: 500000000, beli: 1700000, demand: 4 },
+      { id: 'creation', name: 'Creation', ar: 'كرييشن', emoji: '🧱', category: 'Fruits', rarity: 'Legendary', value: 2000000, permValue: 400000000, beli: 800000, demand: 2 },
+      { id: 'spider', name: 'Spider', ar: 'سبايدر', emoji: '🕸️', category: 'Fruits', rarity: 'Legendary', value: 1500000, permValue: 420000000, beli: 1500000, demand: 2 },
+      { id: 'love', name: 'Love', ar: 'لاف', emoji: '💘', category: 'Fruits', rarity: 'Legendary', value: 1500000, permValue: 380000000, beli: 1300000, demand: 3 },
+      { id: 'quake', name: 'Quake', ar: 'كويك', emoji: '🌊', category: 'Fruits', rarity: 'Legendary', value: 1000000, permValue: 350000000, beli: 1000000, demand: 2 },
+      { id: 'magma', name: 'Magma', ar: 'ماجما', emoji: '🌋', category: 'Fruits', rarity: 'Rare', value: 1150000, permValue: 480000000, beli: 960000, demand: 6 },
+      { id: 'light', name: 'Light', ar: 'لايت', emoji: '✨', category: 'Fruits', rarity: 'Rare', value: 800000, permValue: 420000000, beli: 650000, demand: 6 },
+      { id: 'ghost', name: 'Ghost', ar: 'جوست', emoji: '👾', category: 'Fruits', rarity: 'Rare', value: 800000, permValue: 300000000, beli: 940000, demand: 3 },
+      { id: 'rubber', name: 'Rubber', ar: 'رابر', emoji: '🥊', category: 'Fruits', rarity: 'Rare', value: 700000, permValue: 280000000, beli: 750000, demand: 2 },
+      { id: 'diamond', name: 'Diamond', ar: 'دايموند', emoji: '💎', category: 'Fruits', rarity: 'Uncommon', value: 1000000, permValue: 220000000, beli: 600000, demand: 2 },
+      { id: 'eagle', name: 'Eagle', ar: 'إيجل', emoji: '🦅', category: 'Fruits', rarity: 'Uncommon', value: 800000, permValue: 180000000, beli: 300000, demand: 2 },
+      { id: 'ice', name: 'Ice', ar: 'آيس', emoji: '🧊', category: 'Fruits', rarity: 'Uncommon', value: 550000, permValue: 320000000, beli: 350000, demand: 5 },
+      { id: 'sand', name: 'Sand', ar: 'ساند', emoji: '🏜️', category: 'Fruits', rarity: 'Uncommon', value: 420000, permValue: 200000000, beli: 420000, demand: 2 },
+      { id: 'dark', name: 'Dark', ar: 'دارك', emoji: '🌑', category: 'Fruits', rarity: 'Uncommon', value: 400000, permValue: 250000000, beli: 500000, demand: 3 },
+      { id: 'flame', name: 'Flame', ar: 'فليم', emoji: '🔥', category: 'Fruits', rarity: 'Uncommon', value: 250000, permValue: 160000000, beli: 250000, demand: 3 },
+      { id: 'spike', name: 'Spike', ar: 'سبايك', emoji: '🌵', category: 'Fruits', rarity: 'Common', value: 180000, permValue: 100000000, beli: 180000, demand: 1 },
+      { id: 'smoke', name: 'Smoke', ar: 'سموك', emoji: '☁️', category: 'Fruits', rarity: 'Common', value: 100000, permValue: 80000000, beli: 100000, demand: 1 },
+      { id: 'bomb', name: 'Bomb', ar: 'بومب', emoji: '💣', category: 'Fruits', rarity: 'Common', value: 80000, permValue: 65000000, beli: 80000, demand: 1 },
+      { id: 'spring', name: 'Spring', ar: 'سبرينج', emoji: '🌀', category: 'Fruits', rarity: 'Common', value: 60000, permValue: 55000000, beli: 60000, demand: 1 },
+      { id: 'blade', name: 'Blade', ar: 'بليد', emoji: '⚔️', category: 'Fruits', rarity: 'Common', value: 30000, permValue: 45000000, beli: 30000, demand: 1 },
+      { id: 'spin', name: 'Spin', ar: 'سبين', emoji: '🌪️', category: 'Fruits', rarity: 'Common', value: 7500, permValue: 35000000, beli: 7500, demand: 1 },
+      { id: 'rocket', name: 'Rocket', ar: 'روكيت', emoji: '🚀', category: 'Fruits', rarity: 'Common', value: 5000, permValue: 25000000, beli: 5000, demand: 1 },
+      { id: 'gp-notifier', name: 'Fruit Notifier', ar: 'كاشف الفواكه', emoji: '📡', category: 'Gamepasses', rarity: 'Gamepass', value: 2880000000, beli: 0, demand: 9, isGamepass: true },
+      { id: 'gp-mythical-scrolls', name: 'Mythical Scrolls', ar: 'لفائف ميثيكال', emoji: '📜', category: 'Gamepasses', rarity: 'Gamepass', value: 1200000000, beli: 0, demand: 4, isGamepass: true },
+      { id: 'gp-dark-blade', name: 'Dark Blade', ar: 'دارك بليد', emoji: '🗡️', category: 'Gamepasses', rarity: 'Gamepass', value: 825000000, beli: 0, demand: 9, isGamepass: true },
+      { id: 'gp-legendary-scrolls', name: 'Legendary Scrolls', ar: 'لفائف ليجندري', emoji: '📃', category: 'Gamepasses', rarity: 'Gamepass', value: 480000000, beli: 0, demand: 3, isGamepass: true },
+      { id: 'gp-2x-mastery', name: '2x Mastery', ar: '2x ماستري', emoji: '⭐', category: 'Gamepasses', rarity: 'Gamepass', value: 300000000, beli: 0, demand: 10, isGamepass: true },
+      { id: 'gp-2x-money', name: '2x Money', ar: '2x فلوس', emoji: '💰', category: 'Gamepasses', rarity: 'Gamepass', value: 300000000, beli: 0, demand: 10, isGamepass: true },
+      { id: 'gp-storage', name: '+1 Fruit Storage', ar: '+1 سعة تخزين', emoji: '🎒', category: 'Gamepasses', rarity: 'Gamepass', value: 270000000, beli: 0, demand: 10, isGamepass: true },
+      { id: 'gp-2x-boss', name: '2x Boss Drops', ar: '2x دروب البوس', emoji: '👑', category: 'Gamepasses', rarity: 'Gamepass', value: 180000000, beli: 0, demand: 8, isGamepass: true },
+      { id: 'gp-fast-boats', name: 'Fast Boats', ar: 'قوارب سريعة', emoji: '⛵', category: 'Gamepasses', rarity: 'Gamepass', value: 180000000, beli: 0, demand: 9, isGamepass: true }
     ];
 
     let ITEMS = [...DEFAULT_ITEMS];
-    let state = { lang: 'ar', view: 'calculator', you: [null,null,null,null], them: [null,null,null,null], pickerSide: 'you', pickerIndex: 0, pickerCategory: 'All' };
+    let state = {
+      lang: 'en',
+      category: 'All',
+      rarity: 'All',
+      targetSide: 'you',
+      you: [null, null, null, null],
+      them: [null, null, null, null],
+      permToggleMap: {} // tracks per-card P toggle in catalog
+    };
 
     const i18n = {
-      ar: {
-        title: 'حاسبة مقايضات Blox Fruits',
-        subLive: 'متصل بالتحديث التلقائي • ',
-        subLocal: 'وضع محلي (Offline) • ',
-        calc: 'الحاسبة', list: 'الأسعار', langBtn: 'EN',
-        swap: '⇄ تبديل', reset: '✕ مسح', you: 'عرضك (You)', them: 'عرضهم (Them)',
-        upTo4: 'حتى 4 عناصر', add: 'أضف', demand: 'الطلب', avgDemand: 'متوسط الطلب',
-        fair: '⚖️ مقايضة عادلة', win: '🟢 ربح (Win)', lose: '🔴 خسارة (Loss)',
-        emptyDetail: 'أضف فواكه أو جيم باس للمقارنة', diff: 'الفرق',
-        beliReady: '✅ شرط اللعبة (≤ 40%): جاهز', beliPass: '✅ مسموح في اللعبة!',
-        beliRobux: '✅ مسموح! (Perm/Gamepass يرفع الحد إلى 100%)',
-        beliFail: '⚠️ تحذير: فرق الـ Beli فوق 40% (ممنوع في اللعبة)',
-        addYou: '+ عرضك', addThem: '+ عرضهم', slotsFull: 'الحد الأقصى 4 عناصر'
-      },
       en: {
         title: 'Blox Fruits Calculator',
-        subLive: 'Live OTA Connected • ',
-        subLocal: 'Offline Mode • ',
-        calc: 'Calculator', list: 'Values', langBtn: 'العربية',
-        swap: '⇄ Swap', reset: '✕ Clear', you: 'Your Offer', them: 'Their Offer',
-        upTo4: 'Up to 4 items', add: 'Add', demand: 'Demand', avgDemand: 'Avg Demand',
-        fair: '⚖️ Fair Trade', win: '🟢 Win', lose: '🔴 Loss',
-        emptyDetail: 'Add fruits or gamepasses to compare', diff: 'Diff',
-        beliReady: '✅ 40% Price Rule: Ready', beliPass: '✅ Trade Allowed!',
-        beliRobux: '✅ Allowed! (Perm/Gamepass raises limit to 100%)',
-        beliFail: '⚠️ Warning: Beli diff > 40% (Blocked in-game)',
-        addYou: '+ You', addThem: '+ Them', slotsFull: 'Max 4 items per side'
+        sub: 'Fruits • Perm • Gamepasses • Skins',
+        langBtn: 'عربي',
+        youTitle: 'Your items (Have)',
+        themTitle: 'Their items (Want)',
+        add: 'Add item',
+        swap: '⇄ Swap',
+        clear: '✕ Clear',
+        fair: '⚖️ Fair Trade',
+        win: '🟢 Win',
+        lose: '🔴 Loss',
+        emptyDiff: 'Tap any item below to add to trade',
+        addingToYou: 'Adding to: Your items (Have)',
+        addingToThem: 'Adding to: Their items (Want)',
+        viewTrade: 'View Trade ↑',
+        beliReady: '✅ 40% Beli Rule: Ready',
+        beliPass: '✅ Trade Allowed in-game',
+        beliRobux: '✅ Allowed (Perm/Gamepass = 100% limit)',
+        beliFail: '⚠️ Beli diff > 40% (Blocked in-game)'
+      },
+      ar: {
+        title: 'حاسبة مقايضات Blox Fruits',
+        sub: 'فواكه • Perm • جيم باس • سكنات',
+        langBtn: 'EN',
+        youTitle: 'عرضك (Have)',
+        themTitle: 'عرضهم (Want)',
+        add: 'أضف عنصر',
+        swap: '⇄ تبديل',
+        clear: '✕ مسح',
+        fair: '⚖️ مقايضة عادلة',
+        win: '🟢 ربح (Win)',
+        lose: '🔴 خسارة (Loss)',
+        emptyDiff: 'اضغط على أي عنصر بالأسفل لإضافته',
+        addingToYou: 'الإضافة إلى: عرضك (Have)',
+        addingToThem: 'الإضافة إلى: عرضهم (Want)',
+        viewTrade: 'عرض المقايضة ↑',
+        beliReady: '✅ شرط الـ 40%: جاهز',
+        beliPass: '✅ مسموح داخل اللعبة',
+        beliRobux: '✅ مسموح (Perm/Gamepass يرفع الحد 100%)',
+        beliFail: '⚠️ فرق الـ Beli فوق 40% (ممنوع)'
       }
     };
 
     function formatNum(n) {
-      if (n >= 1e9) return (n/1e9).toFixed(2).replace(/\.00$/,'') + 'B';
-      if (n >= 1e6) return (n/1e6).toFixed(2).replace(/\.00$/,'') + 'M';
-      if (n >= 1e3) return (n/1e3).toFixed(1).replace(/\.0$/,'') + 'K';
+      if (n >= 1e9) return (n / 1e9).toFixed(2).replace(/\.00$/, '').replace(/(\.\d)0$/, '$1') + 'B';
+      if (n >= 1e6) return (n / 1e6).toFixed(2).replace(/\.00$/, '').replace(/(\.\d)0$/, '$1') + 'M';
+      if (n >= 1e3) return (n / 1e3).toFixed(1).replace(/\.0$/, '') + 'K';
       return n.toLocaleString();
     }
 
+    function toggleTheme() {
+      document.body.classList.toggle('dark');
+      document.getElementById('theme-btn').textContent = document.body.classList.contains('dark') ? '☀️' : '🌙';
+    }
+
     function toggleLang() {
-      state.lang = state.lang === 'ar' ? 'en' : 'ar';
+      state.lang = state.lang === 'en' ? 'ar' : 'en';
       document.documentElement.lang = state.lang;
       document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
       renderAll();
     }
 
-    function switchView(v) {
-      state.view = v;
-      document.getElementById('view-calculator').classList.toggle('hidden', v !== 'calculator');
-      document.getElementById('view-valuelist').classList.toggle('hidden', v !== 'valuelist');
-      document.getElementById('tab-calc').classList.toggle('active', v === 'calculator');
-      document.getElementById('tab-list').classList.toggle('active', v === 'valuelist');
-      if (v === 'valuelist') renderValueList();
+    function setCategory(cat) {
+      state.category = cat;
+      ['All', 'Fruits', 'Perm', 'Gamepasses', 'Skins'].forEach(c => {
+        document.getElementById('cat-' + c).classList.toggle('active', c === cat);
+      });
+      renderCatalog();
     }
 
-    function getVal(e) {
+    function setRarity(rar) {
+      state.rarity = rar;
+      ['All', 'Mythical', 'Legendary', 'Rare', 'Uncommon', 'Common'].forEach(r => {
+        document.getElementById('rar-' + r).classList.toggle('active', r === rar);
+      });
+      renderCatalog();
+    }
+
+    function setTargetSide(side) {
+      state.targetSide = side;
+      document.getElementById('target-you').classList.toggle('active', side === 'you');
+      document.getElementById('target-them').classList.toggle('active', side === 'them');
+      renderBottomBar();
+    }
+
+    function getEntryValue(e) {
       const item = ITEMS.find(i => i.id === e.id);
       if (!item) return 0;
       return e.isPerm && item.permValue ? item.permValue : item.value;
     }
 
-    function renderSlots(side) {
-      const el = document.getElementById(side + '-slots');
-      const t = i18n[state.lang];
-      el.innerHTML = '';
-      state[side].forEach((entry, idx) => {
-        if (!entry) {
-          const b = document.createElement('button');
-          b.className = 'slot-empty';
-          b.onclick = () => openPicker(side, idx);
-          b.innerHTML = `<span style="font-size:18px;">+</span><span>${t.add}</span>`;
-          el.appendChild(b);
-        } else {
-          const item = ITEMS.find(i => i.id === entry.id);
-          const d = document.createElement('div');
-          d.className = 'slot-filled';
-          d.innerHTML = `
-            <div class="slot-top">
-              <span class="slot-name">${item.emoji} ${state.lang === 'ar' ? item.ar : item.name}</span>
-              <button class="slot-rm" onclick="removeItem('${side}',${idx})">✕</button>
-            </div>
-            <div>
-              <span class="tag tag-${item.rarity.toLowerCase()}">${item.rarity}</span>
-              ${entry.isPerm ? '<span class="tag tag-perm">PERM</span>' : ''}
-            </div>
-            <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;">
-              <span>${formatNum(getVal(entry))}</span>
-              <span style="color:var(--muted);font-weight:500;">${item.demand}/10</span>
-            </div>
-          `;
-          el.appendChild(d);
-        }
-      });
-    }
-
     function calcSide(side) {
-      let val = 0, beli = 0, robux = 0, dem = 0, cnt = 0, hasRobux = false;
+      let val = 0, beli = 0, cnt = 0, hasRobux = false;
       state[side].forEach(e => {
         if (!e) return;
         const item = ITEMS.find(i => i.id === e.id);
         if (!item) return;
-        val += getVal(e);
+        val += getEntryValue(e);
         beli += item.beli || 0;
-        if (e.isPerm || item.isGamepass) { robux += item.robux || 0; hasRobux = true; }
-        dem += item.demand; cnt++;
+        if (e.isPerm || item.isGamepass) hasRobux = true;
+        cnt++;
       });
-      return { val, beli, robux, avg: cnt ? (dem/cnt).toFixed(1) : '-', cnt, hasRobux };
+      return { val, beli, cnt, hasRobux };
+    }
+
+    function renderSlots(side) {
+      const container = document.getElementById(side + '-slots');
+      const t = i18n[state.lang];
+      container.innerHTML = '';
+      state[side].forEach((entry, idx) => {
+        if (!entry) {
+          const btn = document.createElement('button');
+          btn.className = 'slot-empty';
+          btn.onclick = () => { setTargetSide(side); document.getElementById('search-input').focus(); };
+          btn.innerHTML = `<span style="font-size:18px;">+</span><span>${t.add}</span>`;
+          container.appendChild(btn);
+        } else {
+          const item = ITEMS.find(i => i.id === entry.id);
+          const card = document.createElement('div');
+          card.className = 'slot-filled';
+          card.innerHTML = `
+            <button class="slot-rm" onclick="removeItem('${side}', ${idx})">✕</button>
+            <div style="display:flex;align-items:center;gap:6px;padding-inline-end:16px;">
+              <span style="font-size:20px;">${item.emoji}</span>
+              <span style="font-size:12px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${state.lang === 'ar' ? item.ar : item.name}</span>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;">
+              <span class="val-badge"><span class="gem-hex">G</span>${formatNum(getEntryValue(entry))}</span>
+              ${entry.isPerm ? '<span class="perm-p-btn" style="width:18px;height:18px;font-size:10px;">P</span>' : `<span style="font-size:10px;color:var(--muted);font-weight:700;">${item.rarity}</span>`}
+            </div>
+          `;
+          container.appendChild(card);
+        }
+      });
+    }
+
+    function renderCatalog() {
+      const q = document.getElementById('search-input').value.trim().toLowerCase();
+      const sort = document.getElementById('sort-select').value;
+      const grid = document.getElementById('catalog-grid');
+      grid.innerHTML = '';
+
+      let list = ITEMS.filter(item => {
+        if (state.category === 'Fruits' && item.category !== 'Fruits') return false;
+        if (state.category === 'Gamepasses' && item.category !== 'Gamepasses') return false;
+        if (state.category === 'Skins' && item.category !== 'Skins') return false;
+        if (state.category === 'Perm' && !item.permValue) return false;
+        if (state.rarity !== 'All' && item.rarity !== state.rarity) return false;
+        if (q && !item.name.toLowerCase().includes(q) && !item.ar.includes(q)) return false;
+        return true;
+      });
+
+      const isPermTab = state.category === 'Perm';
+      list.sort((a, b) => {
+        const va = (isPermTab || state.permToggleMap[a.id]) && a.permValue ? a.permValue : a.value;
+        const vb = (isPermTab || state.permToggleMap[b.id]) && b.permValue ? b.permValue : b.value;
+        if (sort === 'value-desc') return vb - va;
+        if (sort === 'value-asc') return va - vb;
+        return b.demand - a.demand || vb - va;
+      });
+
+      list.forEach(item => {
+        const hasPerm = !!item.permValue;
+        const isPermActive = hasPerm && (isPermTab || !!state.permToggleMap[item.id]);
+        const displayVal = isPermActive ? item.permValue : item.value;
+        const pillClass = 'pill-' + item.rarity.toLowerCase();
+
+        const card = document.createElement('div');
+        card.className = 'item-card';
+        card.onclick = () => addToTarget(item.id, isPermActive);
+        card.innerHTML = `
+          <div class="item-art-box">
+            <span class="rarity-pill ${pillClass}">${isPermActive ? 'PERM' : item.rarity}</span>
+            <span class="item-emoji">${item.emoji}</span>
+          </div>
+          <div class="item-name">${state.lang === 'ar' ? item.ar : item.name}</div>
+          <div class="item-bottom">
+            <span class="val-badge"><span class="gem-hex">G</span>${formatNum(displayVal)}</span>
+            ${hasPerm ? `<button class="perm-p-btn ${isPermActive ? 'active' : ''}" onclick="event.stopPropagation(); toggleCardPerm('${item.id}')" title="Toggle Perm">P</button>` : ''}
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function toggleCardPerm(id) {
+      state.permToggleMap[id] = !state.permToggleMap[id];
+      renderCatalog();
+    }
+
+    function addToTarget(id, isPerm) {
+      const side = state.targetSide;
+      const idx = state[side].findIndex(x => x === null);
+      if (idx === -1) {
+        alert(state.lang === 'ar' ? 'الحد الأقصى 4 عناصر لهذا الطرف' : 'Max 4 items per side!');
+        return;
+      }
+      state[side][idx] = { id, isPerm: !!isPerm };
+      renderAll();
+    }
+
+    function removeItem(side, idx) {
+      state[side][idx] = null;
+      renderAll();
+    }
+
+    function swapSides() {
+      [state.you, state.them] = [state.them, state.you];
+      renderAll();
+    }
+
+    function resetTrade() {
+      state.you = [null, null, null, null];
+      state.them = [null, null, null, null];
+      renderAll();
+    }
+
+    function renderBottomBar() {
+      const t = i18n[state.lang];
+      const y = calcSide('you'), th = calcSide('them');
+      document.getElementById('bottom-adding-to').textContent = state.targetSide === 'you' ? t.addingToYou : t.addingToThem;
+      document.getElementById('bottom-totals').textContent = `Have: ${formatNum(y.val)} • Want: ${formatNum(th.val)}`;
+      document.getElementById('done-btn').textContent = t.viewTrade;
     }
 
     function renderAll() {
       const t = i18n[state.lang];
-      const isLive = location.protocol.startsWith('http');
       document.getElementById('app-title').textContent = t.title;
-      document.getElementById('app-subtitle').textContent = (isLive ? t.subLive : t.subLocal) + ITEMS.length + ' items';
-      document.getElementById('tab-calc').textContent = t.calc;
-      document.getElementById('tab-list').textContent = t.list;
+      document.getElementById('app-sub').textContent = t.sub;
       document.getElementById('lang-btn').textContent = t.langBtn;
+      document.getElementById('you-title').textContent = t.youTitle;
+      document.getElementById('them-title').textContent = t.themTitle;
       document.getElementById('swap-btn').textContent = t.swap;
-      document.getElementById('reset-btn').textContent = t.reset;
-      document.getElementById('you-title').textContent = t.you;
-      document.getElementById('them-title').textContent = t.them;
-      document.getElementById('you-sub').textContent = t.upTo4;
-      document.getElementById('them-sub').textContent = t.upTo4;
+      document.getElementById('reset-btn').textContent = t.clear;
 
       renderSlots('you');
       renderSlots('them');
 
       const y = calcSide('you'), th = calcSide('them');
-      document.getElementById('you-total-value').textContent = formatNum(y.val);
-      document.getElementById('you-total-beli').textContent = '$' + formatNum(y.beli) + ' Beli';
-      document.getElementById('you-demand-avg').textContent = t.avgDemand + ': ' + y.avg + '/10';
-      document.getElementById('you-robux-total').textContent = y.robux + ' Robux';
+      document.getElementById('you-val').textContent = formatNum(y.val);
+      document.getElementById('them-val').textContent = formatNum(th.val);
+      document.getElementById('count-you').textContent = y.cnt;
+      document.getElementById('count-them').textContent = th.cnt;
 
-      document.getElementById('them-total-value').textContent = formatNum(th.val);
-      document.getElementById('them-total-beli').textContent = '$' + formatNum(th.beli) + ' Beli';
-      document.getElementById('them-demand-avg').textContent = t.avgDemand + ': ' + th.avg + '/10';
-      document.getElementById('them-robux-total').textContent = th.robux + ' Robux';
-
-      document.getElementById('bar-you-label').textContent = t.you + ': ' + formatNum(y.val);
-      document.getElementById('bar-them-label').textContent = t.them + ': ' + formatNum(th.val);
       const sum = y.val + th.val;
-      document.getElementById('bar-you').style.width = (sum ? (y.val/sum)*100 : 50) + '%';
-      document.getElementById('bar-them').style.width = (sum ? (th.val/sum)*100 : 50) + '%';
+      document.getElementById('bar-you').style.width = (sum ? (y.val / sum) * 100 : 50) + '%';
+      document.getElementById('bar-them').style.width = (sum ? (th.val / sum) * 100 : 50) + '%';
 
       const diff = th.val - y.val;
       const pct = (diff / Math.max(y.val, th.val, 1)) * 100;
-      const badge = document.getElementById('verdict-badge');
-      const detail = document.getElementById('verdict-detail');
+      const pill = document.getElementById('verdict-pill');
       const diffEl = document.getElementById('verdict-diff');
 
       if (!y.cnt && !th.cnt) {
-        badge.className = 'badge'; badge.textContent = t.fair;
-        detail.textContent = t.emptyDetail; diffEl.textContent = t.diff + ': 0';
+        pill.className = 'verdict-pill'; pill.textContent = t.fair;
+        diffEl.textContent = t.emptyDiff;
       } else if (pct >= 8) {
-        badge.className = 'badge win'; badge.textContent = t.win;
-        detail.textContent = '+' + formatNum(diff) + ' (' + pct.toFixed(1) + '%)';
-        diffEl.textContent = t.diff + ': +' + formatNum(diff);
+        pill.className = 'verdict-pill win'; pill.textContent = t.win;
+        diffEl.textContent = `+${formatNum(diff)} (${pct.toFixed(1)}%)`;
       } else if (pct > -8) {
-        badge.className = 'badge fair'; badge.textContent = t.fair;
-        detail.textContent = (diff >= 0 ? '+' : '') + formatNum(diff);
-        diffEl.textContent = t.diff + ': ' + formatNum(diff);
+        pill.className = 'verdict-pill fair'; pill.textContent = t.fair;
+        diffEl.textContent = `${diff >= 0 ? '+' : ''}${formatNum(diff)}`;
       } else {
-        badge.className = 'badge lose'; badge.textContent = t.lose;
-        detail.textContent = formatNum(diff) + ' (' + pct.toFixed(1) + '%)';
-        diffEl.textContent = t.diff + ': ' + formatNum(diff);
+        pill.className = 'verdict-pill lose'; pill.textContent = t.lose;
+        diffEl.textContent = `${formatNum(diff)} (${pct.toFixed(1)}%)`;
       }
 
       const maxB = Math.max(y.beli, th.beli);
       const bPct = maxB ? (Math.abs(y.beli - th.beli) / maxB) * 100 : 0;
       const hasR = y.hasRobux || th.hasRobux;
-      const bText = document.getElementById('beli-status-text');
-      if (!y.cnt && !th.cnt) { bText.textContent = t.beliReady; bText.style.color = ''; }
-      else if (hasR) { bText.textContent = t.beliRobux; bText.style.color = 'var(--success)'; }
-      else if (bPct <= 40) { bText.textContent = t.beliPass; bText.style.color = 'var(--success)'; }
-      else { bText.textContent = t.beliFail; bText.style.color = 'var(--error)'; }
-      document.getElementById('beli-diff-text').textContent = bPct.toFixed(1) + '% / ' + (hasR ? '100%' : '40%');
+      const bStatus = document.getElementById('beli-status');
+      if (!y.cnt && !th.cnt) { bStatus.textContent = t.beliReady; bStatus.style.color = 'var(--muted)'; }
+      else if (hasR) { bStatus.textContent = t.beliRobux; bStatus.style.color = 'var(--success)'; }
+      else if (bPct <= 40) { bStatus.textContent = t.beliPass; bStatus.style.color = 'var(--success)'; }
+      else { bStatus.textContent = t.beliFail; bStatus.style.color = 'var(--error)'; }
+      document.getElementById('beli-pct').textContent = `${bPct.toFixed(1)}% / ${hasR ? '100%' : '40%'}`;
+
+      renderBottomBar();
+      renderCatalog();
     }
 
-    function removeItem(s, i) { state[s][i] = null; renderAll(); }
-    function swapSides() { [state.you, state.them] = [state.them, state.you]; renderAll(); }
-    function resetTrade() { state.you = [null,null,null,null]; state.them = [null,null,null,null]; renderAll(); }
-
-    const CATS = ['All', 'Mythical', 'Legendary', 'Rare', 'Uncommon', 'Common', 'Gamepass'];
-    function openPicker(s, i) {
-      state.pickerSide = s; state.pickerIndex = i; state.pickerCategory = 'All';
-      document.getElementById('picker-search').value = '';
-      document.getElementById('picker-perm').checked = false;
-      renderPickerTabs(); renderPickerItems();
-      document.getElementById('picker-modal').classList.add('open');
-    }
-    function closePicker() { document.getElementById('picker-modal').classList.remove('open'); }
-    function renderPickerTabs() {
-      const c = document.getElementById('picker-tabs'); c.innerHTML = '';
-      CATS.forEach(cat => {
-        const b = document.createElement('button');
-        b.className = 'btn' + (state.pickerCategory === cat ? ' btn-primary' : '');
-        b.textContent = cat;
-        b.onclick = () => { state.pickerCategory = cat; renderPickerTabs(); renderPickerItems(); };
-        c.appendChild(b);
-      });
-    }
-    function renderPickerItems() {
-      const q = document.getElementById('picker-search').value.trim().toLowerCase();
-      const isPerm = document.getElementById('picker-perm').checked;
-      const g = document.getElementById('picker-grid'); g.innerHTML = '';
-      ITEMS.filter(i => (state.pickerCategory === 'All' || i.rarity === state.pickerCategory) && (!q || i.name.toLowerCase().includes(q) || i.ar.includes(q)))
-        .forEach(item => {
-          const effPerm = isPerm && !item.isGamepass;
-          const b = document.createElement('button');
-          b.className = 'picker-item';
-          b.onclick = () => { state[state.pickerSide][state.pickerIndex] = { id: item.id, isPerm: effPerm }; closePicker(); renderAll(); };
-          b.innerHTML = `
-            <div>
-              <div style="font-weight:700;font-size:12px;">${item.emoji} ${state.lang === 'ar' ? item.ar : item.name}</div>
-              <span class="tag tag-${item.rarity.toLowerCase()}">${item.rarity}</span>
-              ${effPerm ? '<span class="tag tag-perm">PERM</span>' : ''}
-            </div>
-            <div style="text-align:end;font-size:12px;font-weight:700;">${formatNum(effPerm ? item.permValue : item.value)}</div>
-          `;
-          g.appendChild(b);
-        });
-    }
-
-    function renderValueList() {
-      const q = document.getElementById('list-search').value.trim().toLowerCase();
-      const r = document.getElementById('list-rarity').value;
-      const p = document.getElementById('list-perm-toggle').checked;
-      const t = i18n[state.lang];
-      const g = document.getElementById('value-list-grid'); g.innerHTML = '';
-      ITEMS.filter(i => (r === 'all' || i.rarity === r) && (!q || i.name.toLowerCase().includes(q) || i.ar.includes(q)))
-        .forEach(item => {
-          const effPerm = p && !item.isGamepass;
-          const d = document.createElement('div');
-          d.className = 'card'; d.style.marginBottom = '0';
-          d.innerHTML = `
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <div>
-                <div style="font-weight:700;">${item.emoji} ${state.lang === 'ar' ? item.ar : item.name}</div>
-                <span class="tag tag-${item.rarity.toLowerCase()}">${item.rarity}</span>
-              </div>
-              <div style="text-align:end;font-weight:800;color:var(--primary);">${formatNum(effPerm ? item.permValue : item.value)}</div>
-            </div>
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:8px;border-top:1px solid var(--border);font-size:12px;">
-              <span style="color:var(--muted);">${t.demand}: ${item.demand}/10</span>
-              <div style="display:flex;gap:6px;">
-                <button class="btn" onclick="quickAdd('you','${item.id}',${effPerm})">${t.addYou}</button>
-                <button class="btn" onclick="quickAdd('them','${item.id}',${effPerm})">${t.addThem}</button>
-              </div>
-            </div>
-          `;
-          g.appendChild(d);
-        });
-    }
-
-    function quickAdd(side, id, isPerm) {
-      const idx = state[side].findIndex(x => x === null);
-      if (idx === -1) return alert(i18n[state.lang].slotsFull);
-      state[side][idx] = { id, isPerm };
-      switchView('calculator');
-      renderAll();
-    }
-
-    // OTA Settings (works with AndroidBridge or localStorage)
+    // OTA Settings
     function openSettings() {
       const url = (window.AndroidBridge && window.AndroidBridge.getOtaUrl) ? window.AndroidBridge.getOtaUrl() : (localStorage.getItem('ota_url') || '');
       document.getElementById('ota-url-input').value = url;
@@ -614,20 +727,14 @@
     function saveOtaUrl() {
       const url = document.getElementById('ota-url-input').value.trim();
       localStorage.setItem('ota_url', url);
-      if (window.AndroidBridge && window.AndroidBridge.setOtaUrl) {
-        window.AndroidBridge.setOtaUrl(url);
-      }
+      if (window.AndroidBridge && window.AndroidBridge.setOtaUrl) window.AndroidBridge.setOtaUrl(url);
       closeSettings();
     }
     function refreshNow() {
-      if (window.AndroidBridge && window.AndroidBridge.reloadApp) {
-        window.AndroidBridge.reloadApp();
-      } else {
-        location.reload(true);
-      }
+      if (window.AndroidBridge && window.AndroidBridge.reloadApp) window.AndroidBridge.reloadApp();
+      else location.reload(true);
     }
 
-    // Try loading remote values.json if hosted over HTTP/HTTPS
     if (location.protocol.startsWith('http')) {
       fetch('values.json?t=' + Date.now())
         .then(r => r.ok ? r.json() : null)
