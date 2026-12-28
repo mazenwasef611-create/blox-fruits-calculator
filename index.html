@@ -559,7 +559,7 @@
           card.innerHTML = `
             <button class="slot-rm" onclick="removeItem('${side}', ${idx})">✕</button>
             <div style="display:flex;align-items:center;gap:6px;padding-inline-end:16px;">
-              <span style="font-size:20px;">${item.emoji}</span>
+              <img src="icons/${item.id}.png" alt="${item.name}" style="width:26px;height:26px;object-fit:contain;flex-shrink:0;" onerror="this.style.display='none';this.nextElementSibling.style.display='inline';" /><span style="display:none;font-size:20px;">${item.emoji}</span>
               <span style="font-size:12px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${state.lang === 'ar' ? item.ar : item.name}</span>
             </div>
             <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;">
@@ -609,7 +609,7 @@
         card.innerHTML = `
           <div class="item-art-box">
             <span class="rarity-pill ${pillClass}">${isPermActive ? 'PERM' : item.rarity}</span>
-            <span class="item-emoji">${item.emoji}</span>
+            <img src="icons/${item.id}.png" alt="${item.name}" style="width:58px;height:58px;object-fit:contain;" onerror="this.style.display='none';this.nextElementSibling.style.display='inline';" /><span class="item-emoji" style="display:none;">${item.emoji}</span>
           </div>
           <div class="item-name">${state.lang === 'ar' ? item.ar : item.name}</div>
           <div class="item-bottom">
