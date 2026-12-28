@@ -1,0 +1,2 @@
+rootProject.name = "BloxFruitsCalculator"
+include ':app'

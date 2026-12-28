@@ -1,0 +1,7 @@
+com.bloxfruits.calculator.app-pngs-0 /home/antigravity/blox-fruits-calculator/android/app/build/generated/res/pngs/debug
+com.bloxfruits.calculator.app-resValues-1 /home/antigravity/blox-fruits-calculator/android/app/build/generated/res/resValues/debug
+com.bloxfruits.calculator.app-packageDebugResources-2 /home/antigravity/blox-fruits-calculator/android/app/build/intermediates/incremental/debug/packageDebugResources/merged.dir
+com.bloxfruits.calculator.app-packageDebugResources-3 /home/antigravity/blox-fruits-calculator/android/app/build/intermediates/incremental/debug/packageDebugResources/stripped.dir
+com.bloxfruits.calculator.app-debug-4 /home/antigravity/blox-fruits-calculator/android/app/build/intermediates/merged_res/debug/mergeDebugResources
+com.bloxfruits.calculator.app-debug-5 /home/antigravity/blox-fruits-calculator/android/app/src/debug/res
+com.bloxfruits.calculator.app-main-6 /home/antigravity/blox-fruits-calculator/android/app/src/main/res
