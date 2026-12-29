@@ -1,5 +1,5 @@
 {
-  "version": "2.1.0",
+  "version": "2.2.0",
   "updatedAt": "2026-12-28",
   "items": [
     {
@@ -1181,6 +1181,136 @@
       "beli": 0,
       "demand": 4,
       "isSkin": true
+    },
+    {
+      "id": "gp-soulfire-bundle",
+      "name": "Soulfire Bundle",
+      "ar": "حزمة Soulfire",
+      "emoji": "🔥",
+      "category": "Gamepasses",
+      "rarity": "Gamepass",
+      "value": 2500000000,
+      "beli": 0,
+      "robux": 3499,
+      "demand": 9,
+      "isGamepass": true
+    },
+    {
+      "id": "gp-bundle",
+      "name": "Gamepass Bundle",
+      "ar": "حزمة الجيم باس",
+      "emoji": "🎁",
+      "category": "Gamepasses",
+      "rarity": "Gamepass",
+      "value": 2200000000,
+      "beli": 0,
+      "robux": 3000,
+      "demand": 9,
+      "isGamepass": true
+    },
+    {
+      "id": "gp-2x-exp-6h",
+      "name": "2x EXP (6 Hours)",
+      "ar": "2x خبرة (6 ساعات)",
+      "emoji": "⚡",
+      "category": "Gamepasses",
+      "rarity": "Gamepass",
+      "value": 120000000,
+      "beli": 0,
+      "robux": 450,
+      "demand": 6,
+      "isGamepass": true
+    },
+    {
+      "id": "gp-beli",
+      "name": "Beli Pack (1.8M)",
+      "ar": "حزمة Beli",
+      "emoji": "💵",
+      "category": "Gamepasses",
+      "rarity": "Gamepass",
+      "value": 60000000,
+      "beli": 1800000,
+      "robux": 1600,
+      "demand": 4,
+      "isGamepass": true
+    },
+    {
+      "id": "gp-fragments",
+      "name": "1,200 Fragments",
+      "ar": "1200 فراجمنت",
+      "emoji": "🟣",
+      "category": "Gamepasses",
+      "rarity": "Gamepass",
+      "value": 45000000,
+      "beli": 0,
+      "robux": 150,
+      "demand": 5,
+      "isGamepass": true
+    },
+    {
+      "id": "gp-2x-exp-1h",
+      "name": "2x EXP (1 Hour)",
+      "ar": "2x خبرة (ساعة)",
+      "emoji": "⚡",
+      "category": "Gamepasses",
+      "rarity": "Gamepass",
+      "value": 30000000,
+      "beli": 0,
+      "robux": 100,
+      "demand": 5,
+      "isGamepass": true
+    },
+    {
+      "id": "gp-change-race",
+      "name": "Change Race",
+      "ar": "تغيير العرق",
+      "emoji": "🧬",
+      "category": "Gamepasses",
+      "rarity": "Gamepass",
+      "value": 30000000,
+      "beli": 0,
+      "robux": 90,
+      "demand": 6,
+      "isGamepass": true
+    },
+    {
+      "id": "gp-stat-reset",
+      "name": "Stat Reset",
+      "ar": "إعادة تعيين الستاتس",
+      "emoji": "🔄",
+      "category": "Gamepasses",
+      "rarity": "Gamepass",
+      "value": 25000000,
+      "beli": 0,
+      "robux": 75,
+      "demand": 6,
+      "isGamepass": true
+    },
+    {
+      "id": "gp-respawn-boss",
+      "name": "Respawn Bosses",
+      "ar": "إعادة إحياء البوسات",
+      "emoji": "💀",
+      "category": "Gamepasses",
+      "rarity": "Gamepass",
+      "value": 15000000,
+      "beli": 0,
+      "robux": 50,
+      "demand": 4,
+      "isGamepass": true
+    },
+    {
+      "id": "gp-2x-exp-15m",
+      "name": "2x EXP (15 Min)",
+      "ar": "2x خبرة (15 دقيقة)",
+      "emoji": "⚡",
+      "category": "Gamepasses",
+      "rarity": "Gamepass",
+      "value": 10000000,
+      "beli": 0,
+      "robux": 25,
+      "demand": 4,
+      "isGamepass": true
     }
   ]
 }
