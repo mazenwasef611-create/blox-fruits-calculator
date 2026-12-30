@@ -1,6 +1,6 @@
 {
-  "versionCode": 7,
-  "versionName": "3.3",
+  "versionCode": 8,
+  "versionName": "3.4",
   "apkUrl": "https://github.com/mazenwasef611-create/blox-fruits-calculator/raw/main/BloxFruitsCalculator.apk",
-  "notes": "تحديث v3.3: تشغيل فوري من الأصول المدمجة + تحديث أسعار مباشر + 5 أقسام + غلاف وكات سين أنمي!"
+  "notes": "تحديث v3.4: إضافة زر التبديل بين الوضع الداكن (Dark Mode) والفاتح (Light Mode)!"
 }

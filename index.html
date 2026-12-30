@@ -43,6 +43,16 @@
       --error: #ef4444;
       --shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
     }
+    body.light {
+      --bg: #f4f6fb;
+      --bg-grad: linear-gradient(180deg, #f4f6fb 0%, #e9edf7 100%);
+      --card: rgba(255, 255, 255, 0.96);
+      --card-soft: #eef2f9;
+      --border: rgba(124, 58, 237, 0.22);
+      --text: #111827;
+      --muted: #64748b;
+      --shadow: 0 4px 16px rgba(17, 24, 39, 0.08);
+    }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0; padding: 0;
@@ -328,6 +338,7 @@
           </div>
         </div>
         <div style="display:flex;gap:6px;align-items:center;">
+          <button class="icon-btn" onclick="toggleTheme()" id="theme-btn" title="Dark/Light Mode">☀️</button>
           <button class="icon-btn" onclick="openSettings()" title="OTA Settings">⚙️</button>
           <button class="pill-btn" onclick="toggleLang()" id="lang-btn">عربي</button>
         </div>
@@ -590,6 +601,17 @@
       if (t === 'stock') renderStock();
       if (t === 'offers') renderOffers();
       if (t === 'chat') renderChat();
+    }
+
+    function toggleTheme() {
+      document.body.classList.toggle('light');
+      const isLight = document.body.classList.contains('light');
+      localStorage.setItem('bf_theme', isLight ? 'light' : 'dark');
+      document.getElementById('theme-btn').textContent = isLight ? '🌙' : '☀️';
+    }
+    if (localStorage.getItem('bf_theme') === 'light') {
+      document.body.classList.add('light');
+      document.getElementById('theme-btn').textContent = '🌙';
     }
 
     function toggleLang() {
