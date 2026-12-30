@@ -23,7 +23,7 @@
     "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
   }
   </script>
-  <script src="values.js"></script>
+  <script src="values.js?v=31"></script>
   <style>
     :root {
       --bg: #080b18;
@@ -305,7 +305,7 @@
     <div class="haki-ring r2"></div>
     <div class="katana-slash"></div>
     <button class="skip-btn" onclick="endCutscene()">Skip ⏭</button>
-    <img src="app-icon.png" alt="Blox Fruits" class="cutscene-fruit" onerror="this.style.display='none'" />
+    <img src="app-icon.png?v=31" alt="Blox Fruits" class="cutscene-fruit" onerror="this.style.display='none'" />
     <div class="cutscene-title">
       <h2>BLOX FRUITS</h2>
       <p style="margin:5px 0 0;font-size:12px;color:#cbd5e1;font-weight:800;letter-spacing:1.5px;">⚡ ANIME EDITION ⚡</p>
@@ -315,10 +315,10 @@
   <div class="app">
     <!-- Anime Cover Banner + User Streak Header -->
     <div class="hero-cover">
-      <img src="cover-banner.jpg" alt="Anime Cover" class="hero-img" />
+      <img src="cover-banner.jpg?v=31" alt="Anime Cover" class="hero-img" />
       <div class="hero-overlay">
         <div class="user-chip" onclick="switchTab('profile')">
-          <img id="hdr-avatar" src="app-icon.png" alt="Avatar" class="avatar-ring" />
+          <img id="hdr-avatar" src="app-icon.png?v=31" alt="Avatar" class="avatar-ring" />
           <div style="min-width:0;">
             <div id="hdr-name" style="font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Pirate Trader</div>
             <div style="display:flex;align-items:center;gap:6px;margin-top:2px;">
@@ -658,7 +658,7 @@
           d.className = 'slot-filled';
           d.innerHTML = `
             <button class="slot-rm" onclick="removeItem('${side}',${idx})">✕</button>
-            <img src="icons/${item.id}.png" style="width:36px;height:36px;object-fit:contain;" onerror="this.style.display='none'" />
+            <img src="icons/${item.id}.png?v=31" style="width:36px;height:36px;object-fit:contain;" onerror="this.style.display='none'" />
             <div style="width:100%;display:flex;justify-content:space-between;font-size:10px;font-weight:800;">
               <span>${formatNum(getEntryValue(entry))}</span>
               ${entry.isPerm ? '<span style="color:var(--gold);">P</span>' : ''}
@@ -709,7 +709,7 @@
         card.innerHTML = `
           <div class="item-art-box">
             <span class="rarity-pill pill-${item.rarity.toLowerCase()}">${isPermActive ? 'PERM' : item.rarity}</span>
-            <img src="icons/${item.id}.png" alt="${item.name}" style="width:56px;height:56px;object-fit:contain;" onerror="this.style.display='none'" />
+            <img src="icons/${item.id}.png?v=31" alt="${item.name}" style="width:56px;height:56px;object-fit:contain;" onerror="this.style.display='none'" />
           </div>
           <div class="item-name">${state.lang === 'ar' ? item.ar : item.name}</div>
           <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -738,8 +738,16 @@
       alert(state.lang === 'ar' ? 'تم نسخ ملخص المقايضة!' : 'Copied!');
     }
 
-    // Stock Tab (deterministic 4h / 2h rotation + live countdown)
+    // Stock Tab (fetches stock.json when online, falls back to 4h/2h rotation offline)
+    let LIVE_STOCK = null;
     function renderStock() {
+      if (location.protocol.startsWith('http') && !LIVE_STOCK) {
+        fetch('stock.json?t=' + Date.now())
+          .then(r => r.ok ? r.json() : null)
+          .then(d => { if (d && d.normal) { LIVE_STOCK = d; renderStock(); } })
+          .catch(() => {});
+      }
+
       const fruits = ITEMS.filter(i => i.category === 'Fruits');
       const now = new Date();
       const slot4h = Math.floor(now.getTime() / (4 * 3600 * 1000));
@@ -754,8 +762,8 @@
         return res;
       }
 
-      const normal = pickStock(slot4h, 6);
-      const mirage = pickStock(slot2h + 5, 6);
+      const normal = LIVE_STOCK ? LIVE_STOCK.normal.map(id => ITEMS.find(i => i.id === id)).filter(Boolean) : pickStock(slot4h, 6);
+      const mirage = LIVE_STOCK ? LIVE_STOCK.mirage.map(id => ITEMS.find(i => i.id === id)).filter(Boolean) : pickStock(slot2h + 5, 6);
 
       ['normal', 'mirage'].forEach(type => {
         const arr = type === 'normal' ? normal : mirage;
@@ -767,7 +775,7 @@
           d.innerHTML = `
             <div class="item-art-box">
               <span class="rarity-pill pill-${item.rarity.toLowerCase()}">${item.rarity}</span>
-              <img src="icons/${item.id}.png" style="width:54px;height:54px;object-fit:contain;" />
+              <img src="icons/${item.id}.png?v=31" style="width:54px;height:54px;object-fit:contain;" />
             </div>
             <div class="item-name">${state.lang === 'ar' ? item.ar : item.name}</div>
             <div style="font-size:11px;font-weight:800;color:var(--success);">$${formatNum(item.beli)} Beli</div>
@@ -829,9 +837,9 @@
       renderOffers();
     }
 
-    function addOfferComment(offerId) {
+    function addOfferComment(offerId, presetText) {
       const inp = document.getElementById('cmt-' + offerId);
-      const txt = inp.value.trim();
+      const txt = presetText || inp.value.trim();
       if (!txt) return;
       const prof = getProfile();
       const offers = getOffers();
@@ -854,15 +862,16 @@
             <span style="font-size:11px;color:var(--muted);">${o.note}</span>
           </div>
           <div style="display:flex;align-items:center;justify-content:space-around;background:var(--card-soft);padding:8px;border-radius:12px;margin-bottom:8px;">
-            <div style="text-align:center;"><img src="icons/${hi.id}.png" style="width:36px;height:36px;" /><div style="font-size:11px;font-weight:700;">${hi.name}</div></div>
+            <div style="text-align:center;"><img src="icons/${hi.id}.png?v=31" style="width:36px;height:36px;" /><div style="font-size:11px;font-weight:700;">${hi.name}</div></div>
             <span style="font-size:18px;font-weight:900;color:var(--cyan);">⇄</span>
-            <div style="text-align:center;"><img src="icons/${wi.id}.png" style="width:36px;height:36px;" /><div style="font-size:11px;font-weight:700;">${wi.name}</div></div>
+            <div style="text-align:center;"><img src="icons/${wi.id}.png?v=31" style="width:36px;height:36px;" /><div style="font-size:11px;font-weight:700;">${wi.name}</div></div>
           </div>
           <div style="display:flex;flex-direction:column;gap:4px;margin-bottom:8px;">
             ${o.comments.map(c => `<div style="font-size:12px;background:rgba(255,255,255,0.04);padding:5px 8px;border-radius:8px;"><b>${c.user}:</b> ${c.text}</div>`).join('')}
           </div>
           <div class="chat-input-row">
-            <input id="cmt-${o.id}" class="input" placeholder="Comment (e.g. تمام أنا موافق)..." />
+            <input id="cmt-${o.id}" class="input" placeholder="Comment..." />
+            <button class="pill-btn" style="color:var(--success);border-color:var(--success);" onclick="addOfferComment(${o.id}, 'تمام أنا موافق وهعمل معاك التريد!')">✅ موافق</button>
             <button class="pill-btn active" onclick="addOfferComment(${o.id})">Reply</button>
           </div>
         `;
@@ -870,7 +879,7 @@
       });
     }
 
-    // Trade Chat with Fruit Icons
+    // Trade Chat with ALL Fruit Icons
     const DEFAULT_CHAT = [
       { user: 'DragonHunter', text: 'Trading', icons: ['dragon-west', 'dough'], after: 'for Perm Kitsune!' },
       { user: 'MazenTrader', text: 'Anyone has', icons: ['gp-2x-mastery'], after: '?' }
@@ -884,7 +893,7 @@
       getChats().forEach(m => {
         const d = document.createElement('div');
         d.className = 'chat-msg';
-        const iconsHtml = (m.icons || []).map(id => `<img src="icons/${id}.png" style="width:22px;height:22px;vertical-align:middle;margin:0 2px;" />`).join('');
+        const iconsHtml = (m.icons || []).map(id => `<img src="icons/${id}.png?v=31" style="width:22px;height:22px;vertical-align:middle;margin:0 2px;" />`).join('');
         d.innerHTML = `<div style="font-size:11px;color:var(--cyan);font-weight:800;">${m.user}</div><div style="margin-top:3px;">${m.text} ${iconsHtml} ${m.after || ''}</div>`;
         box.appendChild(d);
       });
@@ -892,14 +901,15 @@
 
       const bar = document.getElementById('chat-fruit-bar');
       if (!bar.children.length) {
-        ITEMS.slice(0, 18).forEach(i => {
+        ITEMS.forEach(i => {
           const b = document.createElement('button');
           b.className = 'emoji-fruit-btn';
+          b.title = i.name;
           b.onclick = () => {
             state.chatIcons.push(i.id);
             document.getElementById('chat-input').value += ` [${i.name}] `;
           };
-          b.innerHTML = `<img src="icons/${i.id}.png" style="width:28px;height:28px;object-fit:contain;" />`;
+          b.innerHTML = `<img src="icons/${i.id}.png?v=31" style="width:28px;height:28px;object-fit:contain;" />`;
           bar.appendChild(b);
         });
       }
@@ -920,7 +930,7 @@
 
     // Profile & Daily Streak
     function getProfile() {
-      return JSON.parse(localStorage.getItem('bf_profile') || 'null') || { name: 'Pirate Trader', gmail: '', avatar: 'app-icon.png' };
+      return JSON.parse(localStorage.getItem('bf_profile') || 'null') || { name: 'Pirate Trader', gmail: '', avatar: 'app-icon.png?v=31' };
     }
     function initStreak() {
       const today = new Date().toISOString().slice(0, 10);
@@ -937,8 +947,8 @@
     function loadProfileUI() {
       const p = getProfile();
       document.getElementById('hdr-name').textContent = p.name || 'Pirate Trader';
-      document.getElementById('hdr-avatar').src = p.avatar || 'app-icon.png';
-      document.getElementById('prof-avatar').src = p.avatar || 'app-icon.png';
+      document.getElementById('hdr-avatar').src = p.avatar || 'app-icon.png?v=31';
+      document.getElementById('prof-avatar').src = p.avatar || 'app-icon.png?v=31';
       document.getElementById('prof-name').value = p.name || '';
       document.getElementById('prof-gmail').value = p.gmail || '';
     }
