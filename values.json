@@ -1,5 +1,5 @@
 {
-  "version": "2.2.0",
+  "version": "3.0.0",
   "updatedAt": "2026-12-28",
   "items": [
     {
@@ -1311,6 +1311,54 @@
       "robux": 25,
       "demand": 4,
       "isGamepass": true
+    },
+    {
+      "id": "skin-blood-moon",
+      "name": "Blood Moon Dragon",
+      "ar": "دراجون القمر الدموي",
+      "emoji": "🐉",
+      "category": "Skins",
+      "rarity": "Limited",
+      "value": 18000000000,
+      "beli": 0,
+      "demand": 10,
+      "isSkin": true
+    },
+    {
+      "id": "skin-phoenix-sky",
+      "name": "Phoenix Sky Dragon",
+      "ar": "دراجون سماء الفينيكس",
+      "emoji": "🐉",
+      "category": "Skins",
+      "rarity": "Limited",
+      "value": 16500000000,
+      "beli": 0,
+      "demand": 10,
+      "isSkin": true
+    },
+    {
+      "id": "skin-violet-night",
+      "name": "Violet Night Dragon",
+      "ar": "دراجون الليل البنفسجي",
+      "emoji": "🐉",
+      "category": "Skins",
+      "rarity": "Limited",
+      "value": 15500000000,
+      "beli": 0,
+      "demand": 10,
+      "isSkin": true
+    },
+    {
+      "id": "skin-chromatic-dragon",
+      "name": "Chromatic Dragon",
+      "ar": "دراجون كروماتيك",
+      "emoji": "🐉",
+      "category": "Skins",
+      "rarity": "Limited",
+      "value": 14500000000,
+      "beli": 0,
+      "demand": 10,
+      "isSkin": true
     }
   ]
 }
